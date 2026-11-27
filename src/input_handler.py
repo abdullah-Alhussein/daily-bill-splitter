@@ -1,57 +1,55 @@
-def calculate_bill_summary(base_bill, tax_rate, discount_rate):
-    tax_amount = base_bill * (tax_rate / 100)
-    discount_amount = base_bill * (discount_rate / 100)
-    final_total = base_bill + tax_amount - discount_amount
-    return {
-        "base_bill": base_bill,
-        "tax_amount": tax_amount,
-        "discount_amount": discount_amount,
-        "final_total": final_total
-    }
+def get_valid_float(prompt,min_value,max_value=None):
+    while True:
+        try:
+            value=float(input(prompt))
+            if value < min_value:
+                print(f"Value must be greater than or equal to {min_value}. Please try again.")
+                continue
+            if max_value is not None and value>max_value:
+                print(f"Value must be less than or equal to {max_value}. Please try again.")
+                continue
+            return value
+        except ValueError:
+            print("Invalid input. Please enter a valid number.")
 
 
-def calculate_equal_split(final_total,num_people):
-    if num_people <= 0:
-        raise ValueError("Number of people must be at least 1.")
-    return final_total / num_people
+def get_valid_int(prompt,min_value):
+    while True:
+        try:
+            value=int(input(prompt))
+            if value < min_value:
+                print(f"Value must be greater than or equal to {min_value}. Please try again.")
+                continue
+            return value
+        except ValueError:
+            print("Invalid input. Please enter a valid integer.")
 
 
-def calculate_itemized_split(
-    orders: list,
-    tax_rate: float,
-    discount_rate: float,
-    distribution_mode: str,
-) -> list:
-    if not orders:
-        return []
-
-    if distribution_mode not in ("proportional", "equal"):
-        raise ValueError("Distribution mode must be 'proportional' or 'equal'.")
-
-    shares = []
-
-    if distribution_mode == "equal":
-        base_bill = sum(person["order"] for person in orders)
-        tax_amount = base_bill * (tax_rate / 100)
-        discount_amount = base_bill * (discount_rate / 100)
-        tax_per_person = tax_amount / len(orders)
-        discount_per_person = discount_amount / len(orders)
-
-    for person in orders:
-        name = person["name"]
-        order = person["order"]
-
-        if distribution_mode == "equal":
-            final_share = order + tax_per_person - discount_per_person
+def get_valid_choice(prompt, valid_choices):
+    normalized_choices = [choice.lower() for choice in valid_choices]
+    while True:
+        user_choice = input(prompt).strip().lower()
+        if user_choice in normalized_choices:
+            return user_choice
         else:
-            tax = order * (tax_rate / 100)
-            discount = order * (discount_rate / 100)
-            final_share = order + tax - discount
+            print(f"Invalid choice. Please choose from {', '.join(valid_choices)}.")
 
-        shares.append({
-            "name": name,
-            "order": order,
-            "final_share": final_share,
-        })
 
-    return shares
+
+def get_itemized_orders(base_bill,num_people):
+    while True:
+        orders=[]
+        for i in range(1,num_people+1):
+            while True:
+                name=input(f"Enter the name of person {i}: ").strip()
+                if not name:
+                    print("Name cannot be empty. Please try again.")
+                    continue
+                break
+            order = get_valid_float(f"Enter {name}'s order amount: ", 0)
+            orders.append({"name": name, "order": order})
+        total_orders = sum(person["order"] for person in orders)
+        if abs(total_orders - base_bill) <= 0.01:
+            return orders
+        else:
+            print(f"Total orders ({total_orders:.2f}) do not match the base bill ({base_bill:.2f}). Please re-enter.")
